@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mines Gratuit - Jeu Démo</title>
+<style>
+body{font-family:Arial;background:#0f172a;color:white;text-align:center;padding:15px}
+h1{color:#facc15}
+#grille{display:grid;grid-template-columns:repeat(5,60px);gap:8px;justify-content:center;margin:20px auto}
+.case{width:60px;height:60px;background:#1e293b;border-radius:10px;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.case.ouvert{background:#334155}
+button{padding:12px 20px;margin:5px;border:none;border-radius:10px;font-weight:bold;cursor:pointer}
+#jouer{background:#22c55e;color:white}
+#bot{background:#eab308}
+#reset{background:#ef4444;color:white}
+#message{margin-top:15px;font-size:18px}
+</style>
+</head>
+<body>
+<h1>💣 MINES GRATUIT 💎</h1>
+<p>Jeu démo - 0 argent - Juste pour s'amuser</p>
+<p>Score : <span id="score">0</span> | Diamants : <span id="diamants">0</span></p>
+<div id="grille"></div>
+<button id="jouer" onclick="nouvellePartie()">▶ NOUVELLE PARTIE</button><br>
+<button id="bot" onclick="botJoue()">🤖 BOT AUTO</button>
+<button id="reset" onclick="nouvellePartie()">🔄 RECOMMENCER</button>
+<p id="message">Clique sur NOUVELLE PARTIE pour commencer !</p>
+<p style="font-size:12px;color:#94a3b8">⚠️ Ceci est un jeu gratuit de démo. Pas d'argent réel. Les mines sont au hasard.</p>
+
+<script>
+let mines = [];
+let ouvertes = 0;
+let partieFinie = false;
+let score = 0;
+
+function nouvellePartie(){
+  mines = [];
+  ouvertes = 0;
+  partieFinie = false;
+  score = 0;
+  document.getElementById('score').innerText = 0;
+  document.getElementById('diamants').innerText = 0;
+  document.getElementById('message').innerText = "Choisis une case !";
+  let grille = document.getElementById('grille');
+  grille.innerHTML = "";
+  // Choisir 3 mines au hasard sur 25 cases
+  while(mines.length < 3){
+    let n = Math.floor(Math.random()*25);
+    if(!mines.includes(n)) mines.push(n);
+  }
+  for(let i=0;i<25;i++){
+    let div = document.createElement('div');
+    div.className = 'case';
+    div.innerText = '❓';
+    div.onclick = ()=> cliquerCase(div, i);
+    grille.appendChild(div);
+  }
+}
+
+function cliquerCase(div, i){
+  if(partieFinie || div.classList.contains('ouvert')) return;
+  div.classList.add('ouvert');
+  if(mines.includes(i)){
+    div.innerText = '💣';
+    div.style.background = '#ef4444';
+    document.getElementById('message').innerText = "BOOM ! Tu as touché une mine. Partie finie !";
+    partieFinie = true;
+    // Montrer toutes les mines
+    let cases = document.querySelectorAll('.case');
+    mines.forEach(m => { cases[m].innerText='💣'; cases[m].style.background='#7f1d1d'; });
+  } else {
+    div.innerText = '💎';
+    div.style.background = '#22c55e';
+    ouvertes++;
+    score += 10;
+    document.getElementById('score').innerText = score;
+    document.getElementById('diamants').innerText = ouvertes;
+    document.getElementById('message').innerText = "Bien joué ! Continue...";
+  }
+}
+
+function botJoue(){
+  if(partieFinie) nouvellePartie();
+  document.getElementById('message').innerText = "🤖 Le Bot joue tout seul...";
+  let cases = document.querySelectorAll('.case');
+  let interval = setInterval(()=>{
+    if(partieFinie){ clearInterval(interval); return; }
+    let dispo = [];
+    cases.forEach((c,idx)=>{ if(!c.classList.contains('ouvert')) dispo.push(idx); });
+    if(dispo.length==0){ clearInterval(interval); return; }
+    let choix = dispo[Math.floor(Math.random()*dispo.length)];
+    cliquerCase(cases[choix], choix);
+    if(Math.random() > 0.7 || partieFinie) clearInterval(interval);
+  }, 800);
+}
+nouvellePartie();
+</script>
+</body>
+</html>
